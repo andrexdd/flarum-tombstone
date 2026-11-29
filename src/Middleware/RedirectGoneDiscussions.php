@@ -23,40 +23,27 @@ class RedirectGoneDiscussions implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $response = $handler->handle($request);
-
-        if ($response->getStatusCode() !== 404) {
-            return $response;
-        }
-
         $match = static::matchDiscussionPath($request->getUri()->getPath());
 
-        if ($match === null) {
-            return $response;
+        if ($match !== null) {
+            $tombstone = Tombstone::findForDiscussion($match['id']);
+
+            if ($tombstone !== null) {
+                if (! empty($tombstone->redirect_url)) {
+                    return new RedirectResponse($tombstone->redirect_url, 301);
+                }
+
+                if ($match['format'] === 'api') {
+                    return $this->jsonGoneResponse($tombstone);
+                }
+
+                return $this->htmlGoneResponse($tombstone);
+            }
         }
 
-        $tombstone = Tombstone::findForDiscussion($match['id']);
-
-        if ($tombstone === null) {
-            return $response;
-        }
-
-        if (! empty($tombstone->redirect_url)) {
-            return new RedirectResponse($tombstone->redirect_url, 301);
-        }
-
-        if ($match['format'] === 'api') {
-            return $this->jsonGoneResponse($tombstone);
-        }
-
-        return $this->htmlGoneResponse($tombstone);
+        return $handler->handle($request);
     }
 
-    /**
-     * Pure path matcher, kept framework-free so it can be unit tested in isolation.
-     *
-     * @return array{id: int, format: 'html'|'api'}|null
-     */
     public static function matchDiscussionPath(string $path): ?array
     {
         if (preg_match('#/api/discussions/(\d+)(?:$|[/?])#', $path, $matches)) {
