@@ -2,7 +2,7 @@
 
 A [Flarum](https://flarum.org) extension. When a discussion is permanently deleted, its URL stops being a dead end.
 
-[![Latest Stable Version](https://img.shields.io/packagist/v/andre/tombstone.svg)](https://packagist.org/packages/andre/tombstone)
+[![Latest Stable Version](https://img.shields.io/packagist/v/andre/tombstone.svg)](https://packagist.org/packages/andrexdd/tombstone)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## The problem
